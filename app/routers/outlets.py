@@ -13,23 +13,17 @@ router = APIRouter(prefix="/outlets", tags=["网点"])
 
 
 # ---------- 列表：获取所有网点 ----------
-@router.get("", response_model=list[OutletResponse])
+@router.get("", response_model=list[OutletResponse], summary="获取网点列表")
 def list_outlets(db: Session = Depends(get_db)):
-    """
-    获取网点列表。
-    返回所有网点，按 id 升序。
-    """
+    """返回所有网点，按 id 升序。"""
     outlets = db.query(Outlet).order_by(Outlet.id).all()
     return outlets
 
 
 # ---------- 详情：根据 id 获取单个网点 ----------
-@router.get("/{outlet_id}", response_model=OutletResponse)
+@router.get("/{outlet_id}", response_model=OutletResponse, summary="根据 id 获取网点详情")
 def get_outlet(outlet_id: int, db: Session = Depends(get_db)):
-    """
-    根据 id 获取网点详情。
-    若不存在则返回 404。
-    """
+    """若不存在则返回 404。"""
     outlet = db.query(Outlet).filter(Outlet.id == outlet_id).first()
     if not outlet:
         raise HTTPException(status_code=404, detail="网点不存在")
@@ -37,12 +31,9 @@ def get_outlet(outlet_id: int, db: Session = Depends(get_db)):
 
 
 # ---------- 创建：新增网点 ----------
-@router.post("", response_model=OutletResponse, status_code=201)
+@router.post("", response_model=OutletResponse, status_code=201, summary="新增网点")
 def create_outlet(payload: OutletCreate, db: Session = Depends(get_db)):
-    """
-    新增网点。
-    若 code 已存在则返回 400。
-    """
+    """编码 code 需唯一，若已存在则返回 400。请求体请参考 Example Value。"""
     # 检查编码是否已存在
     existing = db.query(Outlet).filter(Outlet.code == payload.code).first()
     if existing:
@@ -62,12 +53,9 @@ def create_outlet(payload: OutletCreate, db: Session = Depends(get_db)):
 
 
 # ---------- 更新：根据 id 更新网点 ----------
-@router.patch("/{outlet_id}", response_model=OutletResponse)
+@router.patch("/{outlet_id}", response_model=OutletResponse, summary="根据 id 更新网点")
 def update_outlet(outlet_id: int, payload: OutletUpdate, db: Session = Depends(get_db)):
-    """
-    根据 id 更新网点。
-    只更新 payload 中提供的字段；若 code 修改后与其它网点冲突则返回 400。
-    """
+    """只更新提交的字段；若修改后的 code 与其它网点重复则返回 400。"""
     outlet = db.query(Outlet).filter(Outlet.id == outlet_id).first()
     if not outlet:
         raise HTTPException(status_code=404, detail="网点不存在")
@@ -86,12 +74,9 @@ def update_outlet(outlet_id: int, payload: OutletUpdate, db: Session = Depends(g
 
 
 # ---------- 删除：根据 id 删除网点 ----------
-@router.delete("/{outlet_id}", status_code=204)
+@router.delete("/{outlet_id}", status_code=204, summary="根据 id 删除网点")
 def delete_outlet(outlet_id: int, db: Session = Depends(get_db)):
-    """
-    根据 id 删除网点。
-    若不存在则返回 404；删除后无响应体。
-    """
+    """若不存在则返回 404；成功时无响应体。"""
     outlet = db.query(Outlet).filter(Outlet.id == outlet_id).first()
     if not outlet:
         raise HTTPException(status_code=404, detail="网点不存在")

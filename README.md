@@ -1,6 +1,6 @@
 # Kaishek 凯申物流
 
-基于 MySQL + FastAPI 的物流网点与货物等级管理（阶段一）。
+基于 MySQL + FastAPI 的物流网点、货物等级与库存管理（阶段一+二）。
 
 ## 环境要求
 
@@ -25,7 +25,7 @@ DATABASE_URL=mysql+pymysql://用户:密码@localhost:3306/kaishek_logistics
 
 ### 3. 初始化表结构
 
-在项目根目录执行（会创建 `outlets`、`goods_tiers` 表）：
+在项目根目录执行（会创建 `outlets`、`goods_tiers`、`inventory`、`inventory_log` 表）：
 
 ```bash
 python -m scripts.init_db
@@ -33,7 +33,7 @@ python -m scripts.init_db
 
 ### 4. 填充测试假数据（可选）
 
-插入 6 个网点与 5 档货物等级，便于本地测试与联调：
+插入 6 个网点、5 档货物等级及部分网点初始库存，便于本地测试与联调：
 
 ```bash
 python -m scripts.seed_fake_data
@@ -58,6 +58,7 @@ uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 - API 文档：<http://localhost:8000/docs>
 - 网点接口：`/outlets`（列表、详情、创建、更新、删除）
 - 货物等级接口：`/goods-tiers`（列表、详情、创建、更新、删除）
+- 库存接口：`/inventory`（列表、按网点查、入库、出库）
 
 ## 测试假数据说明
 
@@ -65,6 +66,7 @@ uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 
 - **货物等级**：5 档（5/10/15/20/25 kg），编码 T5～T25，单价 10/22/35/48/60 元
 - **网点**：6 个（北京、上海、广州、深圳、杭州、成都），编码 KS-BJ-01、KS-SH-01 等，含地址与电话
+- **库存**：北京(1)、上海(2)、广州(3) 等网点部分等级有初始数量，便于测试出库与按网点查询
 
 数据设计满足业务关联，便于后续做运输、销售等接口测试。
 
@@ -74,7 +76,7 @@ uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 
 ## 分阶段说明
 
-详见 [docs/实施建议-分阶段开发.md](docs/实施建议-分阶段开发.md)。当前为阶段一：基础数据与配置。
+详见 [docs/实施建议-分阶段开发.md](docs/实施建议-分阶段开发.md)。当前已完成阶段一（基础数据）与阶段二（库存与货物流动）。
 
 ## 问题与修复记录
 

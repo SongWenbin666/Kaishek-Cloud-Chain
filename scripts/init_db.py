@@ -12,13 +12,13 @@ root = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(root))
 
 from app.database import engine, Base
-from app.models import Outlet, GoodsTier  # 导入模型以注册表
+from app.models import Outlet, GoodsTier, Inventory, InventoryLog  # 导入模型以注册表
 
 
 def main():
     """根据当前模型创建所有表；若表已存在则不会重复创建。"""
     Base.metadata.create_all(bind=engine)
-    print("数据库表创建完成：outlets, goods_tiers")
+    print("数据库表创建完成：outlets, goods_tiers, inventory, inventory_log")
 
 
 if __name__ == "__main__":
